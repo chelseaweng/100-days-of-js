@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My 100 Days of JavaScript</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #050505;
+            color: #e0e0e0;
+            font-family: 'Inter', sans-serif;
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #111; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #555; }
+
+        .font-mono { font-family: 'Space Mono', monospace; }
+
+        /* Neon & Glow Effects */
+        .neon-text { text-shadow: 0 0 10px rgba(255, 255, 255, 0.3); }
+        
+        /* Card Styles */
+        .day-card {
+            background: #111;
+            border: 1px solid #222;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* Hover Effects for Active Cards */
+        .day-card.active:hover {
+            transform: translateY(-4px);
+            border-color: #3b82f6; /* Blue 500 */
+            box-shadow: 0 10px 30px -10px rgba(59, 130, 246, 0.3);
+        }
+        
+        /* Locked Card Styling */
+        .day-card.locked {
+            opacity: 0.5;
+            cursor: not-allowed;
+            border-style: dashed;
+        }
+        
+        /* Phase Badge */
+        .phase-badge {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(4px);
+        }
+
+        /* Modal Animation */
+        .modal {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .modal.open {
+            opacity: 1;
+            pointer-events: all;
+        }
+        .modal-content {
+            transform: scale(0.95) translateY(10px);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .modal.open .modal-content {
+            transform: scale(1) translateY(0);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header Section -->
+    <header class="p-6 md:p-12 border-b border-gray-800 bg-[#0a0a0a] relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-64 h-64 bg-blue-600 rounded-full mix-blend-screen filter blur-[100px] opacity-20 -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
+        
+        <div class="max-w-7xl mx-auto w-full flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
+            <div>
+                <div class="inline-block px-3 py-1 rounded-full border border-blue-900 bg-blue-900/20 text-blue-400 text-xs font-mono mb-4">
+                    THE CREATIVE TRACK
+                </div>
+                <h1 class="text-4xl md:text-6xl font-black tracking-tighter uppercase font-mono text-white mb-2">
+                    100 Days<br><span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">Of JavaScript</span>
+                </h1>
+                <p class="text-gray-400 max-w-lg text-sm md:text-base leading-relaxed">
+                    A collection of creative coding experiments, interactive UIs, and mini-games built with Vanilla JS.
+                </p>
+                
+                <!-- Social / GitHub Link -->
+                <a href="#" id="github-profile-link" target="_blank" class="inline-flex items-center gap-2 mt-6 text-sm font-mono text-gray-300 hover:text-white transition group">
+                    <svg class="w-5 h-5 group-hover:rotate-12 transition-transform" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd"></path></svg>
+                    <span>View on GitHub</span>
+                </a>
+            </div>
+
+            <!-- Stats Widget -->
+            <div class="bg-[#111] border border-gray-800 p-4 rounded-lg w-full md:w-auto min-w-[200px]">
+                <div class="text-xs font-mono text-gray-500 mb-1 uppercase tracking-wider">Completion Status</div>
+                <div class="text-3xl font-bold text-white mb-2" id="completion-stat">0/100</div>
+                <div class="w-full bg-gray-800 h-1.5 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-blue-500 w-0"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Content Area -->
+    <main class="flex-grow p-6 md:p-12 max-w-7xl mx-auto w-full">
+        
+        <!-- Filter Bar -->
+        <div class="flex flex-wrap gap-2 mb-10" id="phase-filters">
+            <!-- Filters injected by JS -->
+        </div>
+
+        <!-- Projects Grid -->
+        <div id="days-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <!-- Cards injected by JS -->
+        </div>
+
+    </main>
+
+    <footer class="p-6 text-center text-gray-600 text-sm font-mono border-t border-gray-900 mt-12">
+        <p>&copy; <span id="year"></span> Built with Vanilla JS & Tailwind.</p>
+    </footer>
+
+    <!-- Details Modal -->
+    <div id="modal" class="modal fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="closeModal()"></div>
+        
+        <div class="modal-content bg-[#111] border border-gray-700 w-full max-w-xl rounded-xl shadow-2xl relative z-10 overflow-hidden">
+            
+            <!-- Modal Header -->
+            <div class="p-6 border-b border-gray-800 bg-[#161616]">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <span class="text-xs font-mono text-blue-400 uppercase tracking-widest" id="modal-subtitle">Phase 1 • Day 01</span>
+                        <h2 class="text-2xl font-bold text-white mt-1" id="modal-title">Glitch Effect</h2>
+                    </div>
+                    <button onclick="closeModal()" class="text-gray-500 hover:text-white transition">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-6">
+                <p class="text-gray-300 leading-relaxed mb-6" id="modal-desc">
+                    Project description goes here...
+                </p>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <a id="btn-demo" href="#" target="_blank" class="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-4 rounded-lg transition group">
+                        <span>Live Demo</span>
+                        <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                    </a>
+                    
+                    <a id="btn-code" href="#" target="_blank" class="flex items-center justify-center gap-2 bg-[#222] hover:bg-[#333] text-gray-300 font-bold py-3 px-4 rounded-lg transition">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd"></path></svg>
+                        <span>View Source</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 🔧 USER CONFIGURATION
+        // ==========================================
+        const CONFIG = {
+            githubUsername: "chelseaweng", // ⬅️ REPLACE THIS with your GitHub username
+            repoName: "100-days-of-js",     // ⬅️ REPLACE THIS with your repo name
+            
+            // Mark days as "completed: true" as you finish them!
+            completedDays: [
+                1, // Day 1 is done
+                // 2, 3... add more numbers here
+            ]
+        };
+        // ==========================================
+
+        const curriculum = [
+            { day: 1, title: "Glitch Text Effect", phase: 1, desc: "A cyberpunk-inspired header where text randomly replaces characters with symbols on hover." },
+            { day: 2, title: "Neon Light Switch", phase: 1, desc: "A dark page with a button. Click to flicker on/off with a neon glow effect." },
+            { day: 3, title: "The 'No' Button", phase: 1, desc: "A button that runs away when you try to click it." },
+            { day: 4, title: "Random BG Generator", phase: 1, desc: "Click to generate random hex colors and gradients." },
+            { day: 5, title: "Emoji Cursor", phase: 1, desc: "A trail of emojis follows the cursor and fades out." },
+            { day: 6, title: "Drum Kit", phase: 1, desc: "Press keys to play sounds and animate divs." },
+            { day: 7, title: "Scroll Progress", phase: 1, desc: "Reading bar at the top that fills as you scroll." },
+            { day: 8, title: "Typewriter Effect", phase: 1, desc: "Subtitle types itself, deletes, and types a new phrase." },
+            { day: 9, title: "Sticky Nav Morph", phase: 1, desc: "Nav bar changes size/color when scrolling." },
+            { day: 10, title: "Interactive Story", phase: 1, desc: "Text adventure game using JS Objects." }
+        ];
+
+        // Fill remaining days placeholders
+        for (let i = 11; i <= 100; i++) {
+            let phase = Math.ceil(i / 10);
+            curriculum.push({
+                day: i,
+                title: `Challenge Day ${i}`,
+                phase: phase,
+                desc: `Phase ${phase} Challenge. Currently under construction.`
+            });
+        }
+
+        // --- DOM Elements ---
+        const grid = document.getElementById('days-grid');
+        const filters = document.getElementById('phase-filters');
+        const progressBar = document.getElementById('progress-bar');
+        const completionStat = document.getElementById('completion-stat');
+        const modal = document.getElementById('modal');
+        let currentPhase = 1;
+
+        // --- Init ---
+        function init() {
+            setupHeaderLinks();
+            renderFilters();
+            renderGrid(1);
+            updateStats();
+            document.getElementById('year').innerText = new Date().getFullYear();
+        }
+
+        function setupHeaderLinks() {
+            const url = `https://github.com/${CONFIG.chelseaweng}/${CONFIG.100-days-of-js}`;
+            document.getElementById('github-profile-link').href = url;
+        }
+
+        function updateStats() {
+            const count = CONFIG.completedDays.length;
+            const pct = Math.round((count / 100) * 100);
+            progressBar.style.width = `${pct}%`;
+            completionStat.innerText = `${count}/100`;
+        }
+
+        function renderFilters() {
+            filters.innerHTML = '';
+            for(let i=1; i<=10; i++) {
+                const btn = document.createElement('button');
+                btn.innerText = `Phase ${i}`;
+                const isActive = i === currentPhase;
+                btn.className = `px-4 py-2 rounded-full text-sm font-bold font-mono transition border ${isActive ? 'bg-white text-black border-white' : 'bg-transparent text-gray-500 border-gray-800 hover:border-gray-500 hover:text-gray-300'}`;
+                btn.onclick = () => {
+                    currentPhase = i;
+                    renderFilters();
+                    renderGrid(i);
+                };
+                filters.appendChild(btn);
+            }
+        }
+
+        function renderGrid(phase) {
+            grid.innerHTML = '';
+            const days = curriculum.filter(c => c.phase === phase);
+            
+            days.forEach(day => {
+                const isDone = CONFIG.completedDays.includes(day.day);
+                
+                const card = document.createElement('div');
+                card.className = `day-card rounded-xl p-6 flex flex-col justify-between h-48 ${isDone ? 'active cursor-pointer' : 'locked'}`;
+                
+                if(isDone) {
+                    card.onclick = () => openModal(day);
+                }
+
+                // Status Badge
+                const statusHtml = isDone 
+                    ? `<span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-green-400"><span class="w-1.5 h-1.5 rounded-full bg-green-400"></span>Completed</span>`
+                    : `<span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-gray-600"><span class="w-1.5 h-1.5 rounded-full bg-gray-600"></span>Locked</span>`;
+
+                card.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <span class="font-mono text-xs text-gray-500">DAY ${day.day.toString().padStart(2, '0')}</span>
+                        ${statusHtml}
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-xl font-bold text-white mb-2 leading-tight">${day.title}</h3>
+                        <p class="text-sm text-gray-500 line-clamp-2">${day.desc}</p>
+                    </div>
+
+                    ${isDone ? `
+                    <div class="mt-4 flex items-center text-xs font-bold text-blue-400 group">
+                        View Project <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span>
+                    </div>` : ''}
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // --- Modal Logic ---
+        function openModal(day) {
+            document.getElementById('modal-title').innerText = day.title;
+            document.getElementById('modal-subtitle').innerText = `PHASE ${day.phase} • DAY ${day.day.toString().padStart(2, '0')}`;
+            document.getElementById('modal-desc').innerText = day.desc;
+            
+            // Construct Paths
+            // Assumes folder structure: /day1/index.html, /day2/index.html
+            const folderName = `day${day.day}`;
+            const liveLink = `./${100-days-of-js}/index.html`;
+            const sourceLink = `https://github.com/${CONFIG.chelseaweng}/${CONFIG.100-days-of-js}/tree/main/${folderName}`;
+
+            document.getElementById('btn-demo').href = liveLink;
+            document.getElementById('btn-code').href = sourceLink;
+
+            modal.classList.add('open');
+        }
+
+        function closeModal() {
+            modal.classList.remove('open');
+        }
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+
+        init();
+    </script>
+</body>
+</html>
